@@ -1,5 +1,7 @@
 # KAI - Kyle's AI Assistant
 
+[![CI](https://github.com/XYIAN/kai/actions/workflows/ci.yml/badge.svg)](https://github.com/XYIAN/kai/actions/workflows/ci.yml)
+
 A Next.js 15 chatbot application featuring Kyle, a frontend engineer, built with modern web technologies and PrimeReact UI components.
 
 ## 🚀 Features

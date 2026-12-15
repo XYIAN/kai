@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # PrimeReact 11 and PrimeIcons 8 are commercially licensed rewrites.
+      - dependency-name: primereact
+        update-types: ['version-update:semver-major']
+      - dependency-name: primeicons
+        update-types: ['version-update:semver-major']
+      # TypeScript 7 is not supported by typescript-eslint / eslint-config-next yet.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Tailwind is pinned to its 4.1 minor on purpose.
+      - dependency-name: tailwindcss
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: '@tailwindcss/postcss'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

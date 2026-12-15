@@ -21,6 +21,7 @@
 - `openai` SDK `^7` (was 5). The chat call is unchanged (`chat.completions.create`). Fixed: an OpenAI timeout now returns 504 as intended; the SDK does not set `error.name`, so the old name check never matched and timeouts returned 502. `npm audit` reports 0 vulnerabilities.
 - Tests run on Vitest (`npm test`). The function and guard tests moved over with every assertion kept; new tests cover `useUsageLimit` (daily reset, the "one more" grant).
 - Fixed: the "one more question" button now really gives one more question. Before, taking it marked the limit as reached straight away, so the input locked while the counter showed 1 left.
+- GitHub Actions CI (Node from `.nvmrc`: `npm ci`, lint, typecheck, test, build) on every pull request and on pushes to `main`, and Dependabot for npm and GitHub Actions (weekly, minor and patch grouped).
 
 ## [1.2.0] - 2024-12-19
 
