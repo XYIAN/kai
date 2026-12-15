@@ -12,6 +12,10 @@
 - **No upstream detail in responses**: error bodies are fixed strings; the OpenAI error text and request headers are no longer returned or logged.
 - Tests for all of the above run with `npm test` (Node's built-in runner, no new dev dependency).
 
+### Maintenance
+
+- Node 26 pinned for local work (`.nvmrc`), `engines.node` is `>=24`, and `@types/node` is `^26`. Netlify already builds on Node 26.
+
 ## [1.2.0] - 2024-12-19
 
 ### 🎭 KAI Personality & Personal Information Update
