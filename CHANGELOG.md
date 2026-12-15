@@ -15,6 +15,7 @@
 ### Maintenance
 
 - Node 26 pinned for local work (`.nvmrc`), `engines.node` is `>=24`, and `@types/node` is `^26`. Netlify already builds on Node 26.
+- Removed the unused Next API route `src/app/api/chat/route.ts`. It never ran under static export, it made `npm run build` need `OPENAI_API_KEY`, and it was a second, unguarded copy of the chat handler. The page now always calls `/.netlify/functions/chat`; use `netlify dev` for local chat. The system prompt has one source, `netlify/lib/persona.mjs`.
 
 ## [1.2.0] - 2024-12-19
 
