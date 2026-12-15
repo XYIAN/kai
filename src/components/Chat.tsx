@@ -158,7 +158,7 @@ export function Chat() {
 								<Card className="bg-white/5 backdrop-blur-sm">
 									<div className="flex items-center gap-2 mb-2">
 										<Avatar
-											image="/kai-logo-4.png"
+											image="/kai-logo-4.webp"
 											shape="circle"
 											className="w-[25px] h-[25px] min-w-[25px] min-h-[25px] max-w-[25px] max-h-[25px] object-contain kai-bounce"
 										/>
@@ -181,7 +181,7 @@ export function Chat() {
 							<div className="w-[50px] h-[50px] sm:w-[40px] sm:h-[40px] rounded-full flex items-center justify-center flex-shrink-0 mx-2 order-2">
 								<div className="w-full h-full flex items-center justify-center">
 									<Avatar
-										image="/kai-logo-2.png"
+										image="/kai-logo-2.webp"
 										shape="circle"
 										className="w-full h-full object-contain kai-bounce"
 									/>

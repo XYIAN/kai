@@ -56,7 +56,7 @@ export function QuestionLimitDialog({
 				<div className="flex items-center gap-3">
 					<div className="w-8 h-8 rounded-full overflow-hidden">
 						<Image
-							src="/kai-logo-2.png"
+							src="/kai-logo-2.webp"
 							alt="KAI Logo"
 							width={32}
 							height={32}

@@ -45,7 +45,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
 						<div className="flex items-center gap-2 mb-2 align-items-center">
 							<div className="w-[25px] h-[25px] rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center">
 								<Image
-									src="/kai-logo-4.png"
+									src="/kai-logo-4.webp"
 									alt="KAI Logo"
 									width={25}
 									height={25}
@@ -72,7 +72,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
 					<i className="pi pi-user text-white text-xl"></i>
 				) : (
 					<Image
-						src="/kai-logo-2.png"
+						src="/kai-logo-2.webp"
 						alt="KAI Logo"
 						width={40}
 						height={40}

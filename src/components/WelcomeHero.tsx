@@ -28,7 +28,7 @@ export function WelcomeHero() {
 						<div className="absolute inset-0 bg-gradient-to-r from-teal-400 to-blue-500 rounded-full blur-2xl opacity-30 animate-pulse"></div>
 						<div className="relative z-10 w-full h-full flex items-center justify-center">
 							<Avatar
-								image="/kai-logo-4.png"
+								image="/kai-logo-4.webp"
 								size="large"
 								className="!w-8 !h-8 sm:!w-12 sm:!h-12 md:!w-16 md:!h-16 object-contain"
 							/>
