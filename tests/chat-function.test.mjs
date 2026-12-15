@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
+import OpenAI from 'openai'
+
 import { createChatHandler, DEFAULT_MODEL, LIMITS } from '../netlify/functions/chat.mjs'
 import { createFakeOpenAI, createMemoryStore, silentLog } from './helpers.mjs'
 
@@ -252,5 +254,23 @@ test('no response of any kind contains the key', async () => {
 		const response = await handler(...args)
 		const dump = (await response.text()) + JSON.stringify([...response.headers])
 		assert.equal(dump.includes(FAKE_KEY), false)
+	}
+})
+
+test('maps the openai SDK error classes to the same fixed messages', async () => {
+	// Real SDK classes, built locally: nothing is sent anywhere.
+	const cases = [
+		[OpenAI.APIError.generate(429, { error: { message: 'quota' } }, 'quota', new Headers()), 429, 'OpenAI API rate limit or quota exceeded'],
+		[OpenAI.APIError.generate(401, { error: { message: 'bad key' } }, 'bad key', new Headers()), 502, 'HTTP 502: OpenAI API rejected the request'],
+		[OpenAI.APIError.generate(403, { error: { message: 'denied' } }, 'denied', new Headers()), 502, 'HTTP 502: OpenAI API rejected the request'],
+		[OpenAI.APIError.generate(500, { error: { message: 'down' } }, 'down', new Headers()), 502, 'HTTP 502: OpenAI API call failed'],
+		[new OpenAI.APIConnectionTimeoutError(), 504, 'HTTP 504: OpenAI API timed out'],
+		[new OpenAI.APIConnectionError({ message: 'socket hang up' }), 502, 'HTTP 502: OpenAI API call failed'],
+	]
+	for (const [error, expectedStatus, expectedMessage] of cases) {
+		const { handler } = setup({ openai: createFakeOpenAI({ error }) })
+		const response = await handler(...post({ message: 'hi' }))
+		assert.equal(response.status, expectedStatus, error.constructor.name)
+		assert.deepEqual(await body(response), { error: expectedMessage })
 	}
 })

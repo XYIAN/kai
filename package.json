@@ -13,7 +13,7 @@
 	"dependencies": {
 		"@netlify/blobs": "^11.1.13",
 		"next": "^16.5.1",
-		"openai": "^5.7.0",
+		"openai": "^7.74.1",
 		"primeflex": "^4.0.0",
 		"primeicons": "^7.0.0",
 		"primereact": "^10.9.6",
