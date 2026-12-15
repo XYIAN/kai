@@ -186,7 +186,7 @@ kai/
   - Technical skills and favorite tech stack (Next.js, TypeScript, Node.js, Expo)
   - Personality traits and work ethic
   - Contact information (GitHub, LinkedIn, Website)
-- Modify the AI personality prompt in `netlify/functions/chat.js` and `src/app/api/chat/route.ts`
+- Modify the AI personality prompt in `netlify/lib/persona.mjs`
 
 ### Theme
 
