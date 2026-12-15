@@ -23,6 +23,7 @@
 - Fixed: the "one more question" button now really gives one more question. Before, taking it marked the limit as reached straight away, so the input locked while the counter showed 1 left.
 - GitHub Actions CI (Node from `.nvmrc`: `npm ci`, lint, typecheck, test, build) on every pull request and on pushes to `main`, and Dependabot for npm and GitHub Actions (weekly, minor and patch grouped).
 - `public/` went from 10.4 MB to about 42 KB. The background and the two logos in use are WebP, the favicon is a small ICO/PNG set with an Apple touch icon, and three unused images are removed. All written images carry no EXIF or XMP metadata.
+- Pages now load under `netlify dev`: a development-only rewrite maps `/index.html` to `/`, because the catch-all redirect in `netlify.toml` points at a file only the static export has. The production build is unchanged.
 
 ## [1.2.0] - 2024-12-19
 
