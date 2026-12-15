@@ -11,7 +11,11 @@ export const metadata: Metadata = {
 	keywords: 'AI, chatbot, frontend, React, Next.js, TypeScript',
 	authors: [{ name: 'KAI' }],
 	icons: {
-		icon: '/favicon.png',
+		icon: [
+			{ url: '/favicon.ico', sizes: '48x48' },
+			{ url: '/favicon.png', type: 'image/png', sizes: '192x192' },
+		],
+		apple: '/apple-touch-icon.png',
 	},
 }
 
