@@ -58,6 +58,7 @@ export function ChatInput({
 							disabled={isLoading || isLimitReached}
 							className="w-full"
 							autoComplete="off"
+							maxLength={1000}
 						/>
 					</div>
 					<Button

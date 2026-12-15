@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Security
+
+- **Chat function locked down** (`netlify/functions/chat.mjs`): the function no longer answers `Access-Control-Allow-Origin: *`. It accepts only the production origin, this site's Netlify deploy previews, and localhost under `netlify dev`.
+- **Server-side daily rate limit** in Netlify Blobs: 12 requests per visitor (an IPv6 /64 counts as one) and 300 for the whole site per UTC day, counted before OpenAI is called. Over the limit returns 429 with `Retry-After`. If the counter store is unavailable the function returns 503 and does not call OpenAI.
+- **Input and output caps**: 4 KB body, 1000-character message, 600 output tokens, 20 s timeout, no retries. The caller cannot choose the model or the prompt.
+- **Model is a server setting** (`OPENAI_MODEL`, default `gpt-6-luna`): OpenAI lists `gpt-3.5-turbo` as shut down since 2026-10-23.
+- **Netlify builds on Node 26** (`NODE_VERSION`): the rate-limit store (`@netlify/blobs` 11) needs Node 22.12 or newer.
+- **No upstream detail in responses**: error bodies are fixed strings; the OpenAI error text and request headers are no longer returned or logged.
+- Tests for all of the above run with `npm test` (Node's built-in runner, no new dev dependency).
+
 ## [1.2.0] - 2024-12-19
 
 ### 🎭 KAI Personality & Personal Information Update

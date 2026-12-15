@@ -27,6 +27,8 @@ const errorMessages: ErrorMapping = {
 	// OpenAI specific errors
 	'No response from AI': '🤖 The AI familiar is taking a nap!',
 	'OpenAI API': '🔮 The AI crystal ball is malfunctioning!',
+	'Daily rate limit':
+		"🌙 KAI's magic is spent for today. Come back tomorrow!",
 	'quota exceeded':
 		'💰 The wizard ran out of magical coins! (API quota exceeded)',
 	'rate limit': '⚡ Too many spells at once! Slow down a bit.',
