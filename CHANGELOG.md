@@ -18,6 +18,7 @@
 - Removed the unused Next API route `src/app/api/chat/route.ts`. It never ran under static export, it made `npm run build` need `OPENAI_API_KEY`, and it was a second, unguarded copy of the chat handler. The page now always calls `/.netlify/functions/chat`; use `netlify dev` for local chat. The system prompt has one source, `netlify/lib/persona.mjs`.
 - Next `^16.5.1`, React and React DOM `^19.3.1`, `eslint-config-next` `^16.5.1` (was an exact 15.3.4 pin with critical advisories). `npm run lint` is now `eslint .` with the native flat config; `@eslint/eslintrc` is removed.
 - ESLint `^10.17` and TypeScript `~6.0`. Tailwind is pinned to its 4.1 minor (`~4.1.18`), which also drops the `tar` advisory. PrimeReact stays on 10.9 and PrimeIcons on 7: v11 and v8 are commercially licensed rewrites.
+- `openai` SDK `^7` (was 5). The chat call is unchanged (`chat.completions.create`). Fixed: an OpenAI timeout now returns 504 as intended; the SDK does not set `error.name`, so the old name check never matched and timeouts returned 502. `npm audit` reports 0 vulnerabilities.
 
 ## [1.2.0] - 2024-12-19
 

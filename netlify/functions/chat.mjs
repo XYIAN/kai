@@ -177,7 +177,7 @@ export function createChatHandler({
 			const status = Number.isInteger(error?.status) ? error.status : undefined
 			log.error('KAI chat: OpenAI call failed', {
 				status,
-				name: error?.name,
+				name: error?.constructor?.name ?? error?.name,
 				code: error?.code,
 			})
 
@@ -187,7 +187,12 @@ export function createChatHandler({
 			if (status === 401 || status === 403) {
 				return json(502, { error: 'HTTP 502: OpenAI API rejected the request' }, cors)
 			}
-			if (error?.name === 'APIConnectionTimeoutError') {
+			// The SDK's error classes do not set `name` (it stays "Error"), so the
+			// timeout has to be matched by class.
+			if (
+				error instanceof OpenAI.APIConnectionTimeoutError ||
+				error?.name === 'APIConnectionTimeoutError'
+			) {
 				return json(504, { error: 'HTTP 504: OpenAI API timed out' }, cors)
 			}
 			return json(502, { error: 'HTTP 502: OpenAI API call failed' }, cors)
