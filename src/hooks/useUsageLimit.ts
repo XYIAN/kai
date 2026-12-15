@@ -83,7 +83,12 @@ export function useUsageLimit() {
 		}
 	}
 
-	const isLimitReached = usageLimit.count >= MAX_DAILY_QUESTIONS && oneMoreUsed
+	const remainingQuestions = Math.max(
+		0,
+		MAX_DAILY_QUESTIONS - usageLimit.count + (oneMoreUsed ? 1 : 0)
+	)
+	// Reached only after the "one more" question has been asked as well.
+	const isLimitReached = oneMoreUsed && remainingQuestions === 0
 
 	return {
 		usageLimit,
@@ -92,9 +97,6 @@ export function useUsageLimit() {
 		giveOneMore,
 		isLimitReached,
 		oneMoreUsed,
-		remainingQuestions: Math.max(
-			0,
-			MAX_DAILY_QUESTIONS - usageLimit.count + (oneMoreUsed ? 1 : 0)
-		),
+		remainingQuestions,
 	}
 }
