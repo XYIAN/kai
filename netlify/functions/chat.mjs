@@ -25,13 +25,16 @@ import { KAI_SYSTEM_PROMPT } from '../lib/persona.mjs'
 export const LIMITS = {
 	maxBodyBytes: 4096,
 	maxMessageChars: 1000,
-	maxOutputTokens: 400,
+	maxOutputTokens: 600,
 	perIpPerDay: 12,
 	globalPerDay: 300,
 	openAiTimeoutMs: 20_000,
 }
 
-const MODEL = 'gpt-3.5-turbo'
+// gpt-3.5-turbo is listed as shut down on OpenAI's deprecations page
+// (2026-10-23). The model is a server setting only; callers cannot pick it.
+export const DEFAULT_MODEL = 'gpt-6-luna'
+const MODEL_ID = /^[a-z0-9][a-z0-9.:_-]{0,63}$/i
 const SITE_NAME = 'xy-kai'
 const PRODUCTION_ORIGINS = ['https://xy-kai.netlify.app']
 
@@ -42,7 +45,7 @@ const PRODUCTION_ORIGINS = ['https://xy-kai.netlify.app']
 export function createChatHandler({
 	env = process.env,
 	getOpenAI = (apiKey) =>
-		new OpenAI({ apiKey, timeout: LIMITS.openAiTimeoutMs, maxRetries: 1 }),
+		new OpenAI({ apiKey, timeout: LIMITS.openAiTimeoutMs, maxRetries: 0 }),
 	getRateLimitStore = () => getStore({ name: 'chat-rate-limit', consistency: 'strong' }),
 	now = () => new Date(),
 	log = console,
@@ -152,14 +155,16 @@ export function createChatHandler({
 			)
 		}
 
+		const model = MODEL_ID.test(env.OPENAI_MODEL ?? '') ? env.OPENAI_MODEL : DEFAULT_MODEL
+
 		try {
 			const completion = await getOpenAI(apiKey).chat.completions.create({
-				model: MODEL,
+				model,
 				messages: [
 					{ role: 'system', content: KAI_SYSTEM_PROMPT },
 					{ role: 'user', content: message },
 				],
-				max_tokens: LIMITS.maxOutputTokens,
+				max_completion_tokens: LIMITS.maxOutputTokens,
 				stream: false,
 			})
 

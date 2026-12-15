@@ -9,6 +9,12 @@ export function createMemoryStore() {
 			const entry = entries.get(key)
 			return entry ? { data: structuredClone(entry.data), etag: entry.etag, metadata: {} } : null
 		},
+		async list() {
+			return { blobs: [...entries.keys()].map((key) => ({ key })), directories: [] }
+		},
+		async delete(key) {
+			entries.delete(key)
+		},
 		async setJSON(key, data, { onlyIfNew, onlyIfMatch } = {}) {
 			const current = entries.get(key)
 			if (onlyIfNew && current) return { modified: false }

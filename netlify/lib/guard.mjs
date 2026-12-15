@@ -22,10 +22,10 @@ const JSON_HEADERS = {
 /**
  * Build the origin check for one site.
  *
- * Allowed: the production origin, this site's own Netlify deploy previews and
- * branch deploys (`https://<anything>--<site>.netlify.app`), any extra origins
- * listed in `ALLOWED_ORIGINS` (comma separated), and localhost only while
- * running under `netlify dev`.
+ * Allowed: the production origin, this site's own Netlify deploy previews
+ * (`https://deploy-preview-<n>--<site>.netlify.app`), any extra origins listed
+ * in `ALLOWED_ORIGINS` (comma separated, exact match, for a custom domain or a
+ * branch deploy), and localhost only while running under `netlify dev`.
  */
 export function createOriginPolicy({ siteName, productionOrigins, env = process.env }) {
 	const exact = new Set(productionOrigins)
@@ -33,7 +33,7 @@ export function createOriginPolicy({ siteName, productionOrigins, env = process.
 		const origin = extra.trim()
 		if (origin) exact.add(origin)
 	}
-	const preview = new RegExp(`^https://[a-z0-9-]+--${escapeRegExp(siteName)}\\.netlify\\.app$`)
+	const preview = new RegExp(`^https://deploy-preview-\\d{1,6}--${escapeRegExp(siteName)}\\.netlify\\.app$`)
 	const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/
 	const isDev = env.NETLIFY_DEV === 'true'
 
@@ -108,35 +108,82 @@ export function intFromEnv(value, fallback) {
 }
 
 /**
+ * The unit the per-visitor cap applies to. An IPv4 address counts as itself.
+ * An IPv6 address counts as its /64, because one subscriber usually holds a
+ * whole /64 and could otherwise use a new address for every request.
+ */
+export function rateLimitSubject(ip) {
+	if (!ip.includes(':')) return ip
+	const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i)
+	if (mapped) return mapped[1]
+
+	const [head, tail] = ip.toLowerCase().split('%')[0].split('::')
+	const headParts = head ? head.split(':') : []
+	const tailParts = tail ? tail.split(':') : []
+	const groups =
+		tail === undefined
+			? headParts
+			: [...headParts, ...Array(Math.max(0, 8 - headParts.length - tailParts.length)).fill('0'), ...tailParts]
+	return `${groups
+		.slice(0, 4)
+		.map((group) => group.replace(/^0+(?=.)/, ''))
+		.join(':')}::/64`
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/**
  * Daily rate limiter backed by a key-value store with the Netlify Blobs API
  * (`getWithMetadata`, `setJSON` with `onlyIfNew` / `onlyIfMatch`).
  *
  * `hit(ip)` counts one request. It checks the site-wide cap first, then the
  * per-IP cap, and writes nothing once a cap is reached, so a flood cannot grow
  * the store past the site-wide cap per day. Client IPs are stored only as a
- * keyed hash.
+ * keyed hash. Counters from earlier days are deleted once a day.
  *
  * Any store failure throws: callers must treat that as "do not call OpenAI".
  */
-export function createDailyRateLimiter({ store, perIpLimit, globalLimit, hashSecret, now = () => new Date() }) {
+export function createDailyRateLimiter({
+	store,
+	perIpLimit,
+	globalLimit,
+	hashSecret,
+	now = () => new Date(),
+	backoff = (attempt) => sleep(15 * attempt + Math.random() * 40),
+}) {
 	async function read(key) {
 		const entry = await store.getWithMetadata(key, { type: 'json' })
 		if (!entry) return { count: 0, etag: undefined }
-		const count = Number.isInteger(entry.data?.count) ? entry.data.count : 0
+		const count = entry.data?.count
+		if (!Number.isInteger(count) || count < 0) {
+			throw new Error('rate limit counter is corrupt')
+		}
 		return { count, etag: entry.etag }
 	}
 
 	// Compare-and-set increment. Returns the new count, or `null` when the
 	// limit is already reached. Retries when another request wrote in between.
 	async function increment(key, limit) {
-		for (let attempt = 0; attempt < 5; attempt++) {
+		for (let attempt = 0; attempt < 8; attempt++) {
+			if (attempt > 0) await backoff(attempt)
 			const { count, etag } = await read(key)
 			if (count >= limit) return null
 			const condition = etag ? { onlyIfMatch: etag } : { onlyIfNew: true }
 			const result = await store.setJSON(key, { count: count + 1 }, condition)
-			if (result?.modified !== false) return count + 1
+			if (result?.modified === true) return count + 1
 		}
 		throw new Error('rate limit counter is contended')
+	}
+
+	// Best effort: drop counters from earlier days so the store stays small.
+	async function deleteOlderDays(today) {
+		try {
+			const { blobs } = await store.list()
+			const stale = blobs.filter((blob) => !blob.key.startsWith(`${today}/`)).slice(0, 1000)
+			await Promise.all(stale.map((blob) => store.delete(blob.key)))
+		} catch {
+			// Cleanup must never block a request.
+		}
 	}
 
 	return {
@@ -144,7 +191,7 @@ export function createDailyRateLimiter({ store, perIpLimit, globalLimit, hashSec
 			const at = now()
 			const day = utcDay(at)
 			const retryAfter = secondsUntilNextUtcDay(at)
-			const ipHash = createHmac('sha256', hashSecret).update(`${day}:${ip}`).digest('hex').slice(0, 32)
+			const ipHash = createHmac('sha256', hashSecret).update(`${day}:${rateLimitSubject(ip)}`).digest('hex').slice(0, 32)
 			const ipKey = `${day}/ip/${ipHash}`
 			const globalKey = `${day}/global`
 
@@ -154,9 +201,11 @@ export function createDailyRateLimiter({ store, perIpLimit, globalLimit, hashSec
 			if ((await increment(ipKey, perIpLimit)) === null) {
 				return { allowed: false, scope: 'ip', retryAfter }
 			}
-			if ((await increment(globalKey, globalLimit)) === null) {
+			const globalCount = await increment(globalKey, globalLimit)
+			if (globalCount === null) {
 				return { allowed: false, scope: 'global', retryAfter }
 			}
+			if (globalCount === 1) await deleteOlderDays(day)
 			return { allowed: true, retryAfter }
 		},
 	}

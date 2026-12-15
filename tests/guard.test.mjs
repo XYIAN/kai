@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { createDailyRateLimiter, createOriginPolicy, readBodyCapped } from '../netlify/lib/guard.mjs'
+import {
+	createDailyRateLimiter,
+	createOriginPolicy,
+	rateLimitSubject,
+	readBodyCapped,
+} from '../netlify/lib/guard.mjs'
 import { createMemoryStore } from './helpers.mjs'
 
 const policy = (env = {}) =>
@@ -11,7 +16,7 @@ test('origin policy allows production and this site\'s deploy previews only', ()
 	const allowed = policy()
 	assert.equal(allowed('https://xy-kai.netlify.app'), true)
 	assert.equal(allowed('https://deploy-preview-12--xy-kai.netlify.app'), true)
-	assert.equal(allowed('https://some-branch--xy-kai.netlify.app'), true)
+	assert.equal(allowed('https://deploy-preview-1--xy-kai.netlify.app'), true)
 
 	for (const origin of [
 		null,
@@ -25,6 +30,13 @@ test('origin policy allows production and this site\'s deploy previews only', ()
 		'https://x--other-site.netlify.app',
 		'https://evil.example/--xy-kai.netlify.app',
 		'http://localhost:8888',
+		'https://evil--xy-kai.netlify.app',
+		'https://some-branch--xy-kai.netlify.app',
+		'https://deploy-preview-12-evil--xy-kai.netlify.app',
+		'https://deploy-preview---xy-kai.netlify.app',
+		'https://DEPLOY-PREVIEW-12--xy-kai.netlify.app',
+		'https://xy-kai.netlify.app/',
+		'https://xy-kai.netlify.app:443',
 	]) {
 		assert.equal(allowed(origin), false, String(origin))
 	}
@@ -72,6 +84,7 @@ function limiter(overrides = {}) {
 		perIpLimit: 3,
 		globalLimit: 5,
 		hashSecret: 'test-secret',
+		backoff: async () => {},
 		now: () => clock.now,
 		...overrides,
 	})
@@ -110,12 +123,50 @@ test('rate limiter does not store raw IP addresses', async () => {
 	for (const key of store.entries.keys()) assert.equal(key.includes('203.0.113.7'), false, key)
 })
 
-test('rate limiter never over-counts under concurrent requests', async () => {
+test('rate limiter allows exactly the cap under concurrent requests', async () => {
 	const { instance } = limiter({ perIpLimit: 100, globalLimit: 4 })
-	const verdicts = await Promise.all(
-		Array.from({ length: 12 }, (_, i) => instance.hit(`192.0.2.${i}`).catch(() => ({ allowed: false })))
+	const verdicts = await Promise.all(Array.from({ length: 6 }, (_, i) => instance.hit(`192.0.2.${i}`)))
+	assert.equal(verdicts.filter((v) => v.allowed).length, 4)
+	assert.equal(verdicts.filter((v) => v.scope === 'global').length, 2)
+})
+
+test('rate limiter treats one IPv6 /64 as one visitor', async () => {
+	assert.equal(rateLimitSubject('203.0.113.7'), '203.0.113.7')
+	assert.equal(rateLimitSubject('::ffff:203.0.113.7'), '203.0.113.7')
+	assert.equal(rateLimitSubject('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:db8:1:2::/64')
+	assert.equal(rateLimitSubject('2001:0DB8:0001:0002::1'), '2001:db8:1:2::/64')
+	assert.equal(rateLimitSubject('2001:db8::1'), '2001:db8:0:0::/64')
+	assert.equal(rateLimitSubject('::1'), '0:0:0:0::/64')
+	assert.notEqual(rateLimitSubject('2001:db8:1:3::1'), rateLimitSubject('2001:db8:1:2::1'))
+
+	const { instance } = limiter()
+	for (let i = 0; i < 3; i++) {
+		assert.equal((await instance.hit(`2001:db8:1:2::${i + 1}`)).allowed, true)
+	}
+	assert.equal((await instance.hit('2001:db8:1:2:ffff::9')).scope, 'ip')
+	assert.equal((await instance.hit('2001:db8:1:3::1')).allowed, true)
+})
+
+test('rate limiter deletes counters from earlier days on the first hit of a day', async () => {
+	const { instance, store, clock } = limiter()
+	await instance.hit('203.0.113.7')
+	await instance.hit('203.0.113.8')
+	assert.equal(store.entries.size, 3)
+
+	clock.now = new Date('2026-12-16T00:00:01Z')
+	await instance.hit('203.0.113.7')
+	assert.deepEqual(
+		[...store.entries.keys()].every((key) => key.startsWith('2026-12-16/')),
+		true
 	)
-	assert.ok(verdicts.filter((v) => v.allowed).length <= 4)
+	assert.equal(store.entries.size, 2)
+})
+
+test('rate limiter refuses a corrupt counter instead of resetting it', async () => {
+	const { instance, store } = limiter()
+	await instance.hit('203.0.113.7')
+	store.entries.set('2026-12-15/global', { data: { count: 'x' }, etag: '"bad"' })
+	await assert.rejects(instance.hit('203.0.113.7'), /corrupt/)
 })
 
 test('rate limiter throws when the store fails', async () => {

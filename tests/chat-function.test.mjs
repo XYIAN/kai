@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { createChatHandler, LIMITS } from '../netlify/functions/chat.mjs'
+import { createChatHandler, DEFAULT_MODEL, LIMITS } from '../netlify/functions/chat.mjs'
 import { createFakeOpenAI, createMemoryStore, silentLog } from './helpers.mjs'
 
 const SITE = 'https://xy-kai.netlify.app'
@@ -47,8 +47,8 @@ test('answers a valid same-site request with fixed model, prompt and token cap',
 
 	assert.equal(openai.calls.length, 1)
 	const [call] = openai.calls
-	assert.equal(call.model, 'gpt-3.5-turbo')
-	assert.equal(call.max_tokens, LIMITS.maxOutputTokens)
+	assert.equal(call.model, DEFAULT_MODEL)
+	assert.equal(call.max_completion_tokens, LIMITS.maxOutputTokens)
 	assert.equal(call.messages.length, 2)
 	assert.equal(call.messages[0].role, 'system')
 	assert.deepEqual(call.messages[1], { role: 'user', content: 'Who is Kyle?' })
@@ -67,10 +67,21 @@ test('ignores caller-supplied model, messages and token settings', async () => {
 	)
 	assert.equal(response.status, 200)
 	const [call] = openai.calls
-	assert.equal(call.model, 'gpt-3.5-turbo')
-	assert.equal(call.max_tokens, LIMITS.maxOutputTokens)
+	assert.equal(call.model, DEFAULT_MODEL)
+	assert.equal(call.max_completion_tokens, LIMITS.maxOutputTokens)
+	assert.equal(call.max_tokens, undefined)
 	assert.equal(call.stream, false)
 	assert.equal(call.messages.length, 2)
+})
+
+test('OPENAI_MODEL is a server setting; an invalid value falls back to the default', async () => {
+	const custom = setup({ env: { OPENAI_API_KEY: FAKE_KEY, OPENAI_MODEL: 'gpt-5.6-luna' } })
+	await custom.handler(...post({ message: 'hi' }))
+	assert.equal(custom.openai.calls[0].model, 'gpt-5.6-luna')
+
+	const bad = setup({ env: { OPENAI_API_KEY: FAKE_KEY, OPENAI_MODEL: 'not a model id!' } })
+	await bad.handler(...post({ message: 'hi' }))
+	assert.equal(bad.openai.calls[0].model, DEFAULT_MODEL)
 })
 
 test('rejects a foreign, missing or look-alike origin without calling OpenAI', async () => {
