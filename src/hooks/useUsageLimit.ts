@@ -10,6 +10,15 @@ const STORAGE_KEYS = {
 	oneMoreUsed: 'kai_one_more_used',
 }
 
+/** Write a fresh day to localStorage and return its timestamp. */
+function storeFreshDay(): string {
+	const now = new Date().toISOString()
+	localStorage.setItem(STORAGE_KEYS.usageCount, '0')
+	localStorage.setItem(STORAGE_KEYS.lastUsed, now)
+	localStorage.removeItem(STORAGE_KEYS.oneMoreUsed)
+	return now
+}
+
 export function useUsageLimit() {
 	const [usageLimit, setUsageLimit] = useState<UsageLimit>({
 		count: 0,
@@ -43,7 +52,8 @@ export function useUsageLimit() {
 				}
 			} else {
 				// Reset for new day
-				resetUsage()
+				setUsageLimit({ count: 0, lastUsed: storeFreshDay() })
+				setOneMoreUsed(false)
 			}
 		}
 	}, [])
@@ -62,15 +72,8 @@ export function useUsageLimit() {
 	}
 
 	const resetUsage = () => {
-		setUsageLimit({
-			count: 0,
-			lastUsed: new Date().toISOString(),
-		})
+		setUsageLimit({ count: 0, lastUsed: storeFreshDay() })
 		setOneMoreUsed(false)
-
-		localStorage.setItem(STORAGE_KEYS.usageCount, '0')
-		localStorage.setItem(STORAGE_KEYS.lastUsed, new Date().toISOString())
-		localStorage.removeItem(STORAGE_KEYS.oneMoreUsed)
 	}
 
 	const giveOneMore = () => {
