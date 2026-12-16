@@ -69,6 +69,8 @@ Plain `npm run dev` (port 3000) also serves the page, but there is no chat endpo
 
 A question asked locally is a real OpenAI request on your key.
 
+`netlify dev` applies the headers from `netlify.toml`, including the Content-Security-Policy, which does not allow `eval`. React in development mode uses `eval` for some debugging aids, so the browser console shows one error, "eval() is not supported in this environment". The page and chat work normally. The production build does not use `eval`, and the policy deliberately leaves out `'unsafe-eval'`.
+
 ### Environment variables
 
 Set these in `.env` for local work and in Netlify for the deployed site. Only `OPENAI_API_KEY` is required. `npm run build` needs none of them.
@@ -101,8 +103,10 @@ Netlify builds from this repository using `netlify.toml`:
 
 - build command `npm run build`, publish directory `out`, functions in `netlify/functions`
 - `NODE_VERSION = "26"`
-- `/api/*` is redirected to `/.netlify/functions/*`, and paths without a matching file fall back to `/index.html`
-- security headers on every response
+- `/api/*` is redirected to `/.netlify/functions/*`; any other path without a matching file gets `404.html` with status 404
+- security headers on every response, including a Content-Security-Policy (same-origin only) and a Permissions-Policy
+
+There is no deploy script: Netlify builds and deploys from the repository.
 
 Pushes to `main` deploy to production. Pull requests into `main` get a deploy preview, and the chat function accepts that preview's origin.
 
@@ -151,6 +155,7 @@ kai/
 | `HTTP 502: OpenAI API rejected the request` | The key is wrong, or the account cannot use the model in `OPENAI_MODEL`. |
 | `HTTP 503: chat is unavailable` | The rate-limit store could not be reached; the function refuses to call OpenAI without it. |
 | Build fails on Netlify | Check that the build runs on Node 24 or newer (`NODE_VERSION` in `netlify.toml`). |
+| Console error "eval() is not supported" under `netlify dev` | Expected: the Content-Security-Policy blocks React's development-only `eval`. Production is not affected. |
 
 ## License
 

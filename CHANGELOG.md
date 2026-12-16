@@ -25,6 +25,9 @@
 - `public/` went from 10.4 MB to about 42 KB. The background and the two logos in use are WebP, the favicon is a small ICO/PNG set with an Apple touch icon, and three unused images are removed. All written images carry no EXIF or XMP metadata.
 - Pages now load under `netlify dev`: a development-only rewrite maps `/index.html` to `/`, because the catch-all redirect in `netlify.toml` points at a file only the static export has. The production build is unchanged.
 - README rewritten: live URL, architecture, environment variables, `netlify dev` setup, Node 26 and current stack versions. Added `.env.example` (placeholders only).
+- Unknown URLs now return a real 404 (`404.html`) instead of the app with status 200. The catch-all redirect in `netlify.toml` and the development-only rewrite in `next.config.ts` are removed.
+- Response headers: added `Content-Security-Policy` and `Permissions-Policy`; removed the deprecated `X-XSS-Protection`. Netlify already sends `Strict-Transport-Security`.
+- Removed `deploy.sh` (a production deploy from a local build that skipped CI) and the unused `AnimatedBackground` component. `AGENTS.md`, which `next dev` writes, is git-ignored.
 
 ## [1.2.0] - 2024-12-19
 
