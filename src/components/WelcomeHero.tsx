@@ -20,29 +20,29 @@ import { Avatar } from 'primereact/avatar'
  */
 export function WelcomeHero() {
 	return (
-		<div className="text-center text-white/90 py-2 sm:py-3">
+		<div className="text-center py-2 sm:py-3">
 			{/* Animated KAI Logo */}
 			<div className="relative mb-2 sm:mb-3">
 				<div className="mb-2 kai-float">
-					<div className="relative w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 mx-auto">
-						<div className="absolute inset-0 bg-gradient-to-r from-teal-400 to-blue-500 rounded-full blur-2xl opacity-30 animate-pulse"></div>
+					<div className="relative w-12 mx-auto">
+						<div className="absolute bg-gradient-to-r rounded-full opacity-30"></div>
 						<div className="relative z-10 w-full h-full flex items-center justify-center">
 							<Avatar
 								image="/kai-logo-4.webp"
 								size="large"
-								className="!w-8 !h-8 sm:!w-12 sm:!h-12 md:!w-16 md:!h-16 object-contain"
+								className="object-contain"
 							/>
 						</div>
 					</div>
 				</div>
 				{/* Floating particles */}
-				<div className="absolute top-0 left-1/4 w-2 h-2 bg-teal-400 rounded-full animate-bounce opacity-60"></div>
+				<div className="absolute top-0 left-1/4 w-2 bg-teal-400 rounded-full opacity-60"></div>
 				<div
-					className="absolute top-4 right-1/4 w-1 h-1 bg-blue-400 rounded-full animate-bounce opacity-60"
+					className="absolute right-1/4 w-1 bg-blue-400 rounded-full opacity-60"
 					style={{ animationDelay: '0.5s' }}
 				></div>
 				<div
-					className="absolute bottom-0 left-1/3 w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce opacity-60"
+					className="absolute bottom-0 left-1/3 bg-purple-400 rounded-full opacity-60"
 					style={{ animationDelay: '1s' }}
 				></div>
 			</div>
@@ -53,13 +53,13 @@ export function WelcomeHero() {
 			</h1>
 
 			{/* Subtitle */}
-			<p className="text-sm sm:text-base md:text-lg text-white/70 mb-3 font-light">
+			<p className="text-sm sm:text-base md:text-lg mb-3 font-light">
 				Your AI-powered frontend development assistant
 			</p>
 
 			{/* Call to Action */}
 			<Fieldset legend="Ready to get started?" className="mt-2">
-				<p className="text-xs sm:text-sm text-white/70">
+				<p className="text-xs sm:text-sm">
 					Type your question below and let&apos;s build something amazing
 					together!
 				</p>

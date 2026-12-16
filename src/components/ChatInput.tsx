@@ -41,7 +41,7 @@ export function ChatInput({
 	}, [isLoading])
 
 	return (
-		<Card className="rounded-xl shadow-lg">
+		<Card>
 			<form onSubmit={handleSubmit} className="w-full">
 				<div className="flex gap-3 items-end w-full">
 					<div className="flex-1">

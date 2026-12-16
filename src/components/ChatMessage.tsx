@@ -37,8 +37,8 @@ export function ChatMessage({ message }: ChatMessageProps) {
 			<div className={`max-w-[80%] ${isUser ? 'order-2' : 'order-1'}`}>
 				<div
 					className={`
-						px-4 py-3 rounded-lg shadow-sm
-						${isUser ? 'bg-blue-500 text-white' : 'bg-white/5 backdrop-blur-sm'}
+						px-4 py-3
+						${isUser ? 'bg-blue-500 text-white' : ''}
 					`}
 				>
 					{!isUser && (
@@ -53,10 +53,10 @@ export function ChatMessage({ message }: ChatMessageProps) {
 									style={{ borderRadius: '10px' }}
 								/>
 							</div>
-							<span className="text-xs text-white/70 font-medium">Kyle AI</span>
+							<span className="text-xs font-medium">Kyle AI</span>
 						</div>
 					)}
-					<div className="text-sm leading-relaxed whitespace-pre-wrap">
+					<div className="text-sm whitespace-pre-wrap">
 						{message.content}
 					</div>
 				</div>
@@ -64,8 +64,8 @@ export function ChatMessage({ message }: ChatMessageProps) {
 
 			{/* Avatar */}
 			<div
-				className={`w-[50px] h-[50px] sm:w-[40px] sm:h-[40px] rounded-full flex items-center justify-center flex-shrink-0 mx-2 ${
-					isUser ? 'order-1 bg-white/10' : 'order-2'
+				className={`w-[50px] h-[50px] rounded-full flex items-center justify-center flex-shrink-0 mx-2 ${
+					isUser ? 'order-1' : 'order-2'
 				}`}
 			>
 				{isUser ? (
