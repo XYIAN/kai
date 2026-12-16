@@ -101,8 +101,10 @@ Netlify builds from this repository using `netlify.toml`:
 
 - build command `npm run build`, publish directory `out`, functions in `netlify/functions`
 - `NODE_VERSION = "26"`
-- `/api/*` is redirected to `/.netlify/functions/*`, and paths without a matching file fall back to `/index.html`
-- security headers on every response
+- `/api/*` is redirected to `/.netlify/functions/*`; any other path without a matching file gets `404.html` with status 404
+- security headers on every response, including a Content-Security-Policy (same-origin only) and a Permissions-Policy
+
+There is no deploy script: Netlify builds and deploys from the repository.
 
 Pushes to `main` deploy to production. Pull requests into `main` get a deploy preview, and the chat function accepts that preview's origin.
 
