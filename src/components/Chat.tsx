@@ -27,7 +27,7 @@ export function Chat() {
 		isLimitReached,
 		remainingQuestions,
 		giveOneMore,
-		oneMoreUsed,
+		readLimitNow,
 	} = useUsageLimit()
 
 	const scrollToBottom = () => {
@@ -45,15 +45,19 @@ export function Chat() {
 	}
 
 	const sendMessage = async (content: string) => {
+		// Read the limit now, not from the last render: the day may have
+		// changed since (a tab left open overnight).
+		const limit = readLimitNow()
+
 		// Check if limit is reached and "one more" hasn't been used
-		if (remainingQuestions === 0 && !oneMoreUsed) {
+		if (limit.remainingQuestions === 0 && !limit.oneMoreUsed) {
 			setShowLimitDialog(true)
 			playSound('error')
 			return
 		}
 
 		// Check if limit is reached and "one more" has been used
-		if (isLimitReached) {
+		if (limit.isLimitReached) {
 			playSound('error')
 			return
 		}
