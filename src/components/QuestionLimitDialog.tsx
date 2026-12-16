@@ -54,7 +54,7 @@ export function QuestionLimitDialog({
 			className="kai-limit-dialog"
 			header={
 				<div className="flex items-center gap-3">
-					<div className="w-8 h-8 rounded-full overflow-hidden">
+					<div className="w-8 rounded-full overflow-hidden">
 						<Image
 							src="/kai-logo-2.webp"
 							alt="KAI Logo"
@@ -85,26 +85,26 @@ export function QuestionLimitDialog({
 				</div>
 			}
 		>
-			<Card className="bg-white/5 backdrop-blur-sm border-0">
-				<div className="text-center space-y-4">
+			<Card className="border-0">
+				<div className="text-center">
 					<div className="text-6xl mb-4">✨</div>
 
 					<h3 className="text-xl font-semibold text-white mb-3">
 						The Wizard&apos;s Magic is Drained!
 					</h3>
 
-					<p className="text-white/80 leading-relaxed">
+					<p>
 						You&apos;ve reached your daily limit of questions! The wizard needs
 						to recharge his magical energy. But don&apos;t worry - there are
 						still ways to continue our conversation...
 					</p>
 
-					<div className="bg-gradient-to-r from-teal-500/20 to-blue-500/20 rounded-lg p-4 mt-4">
-						<p className="text-sm text-white/70">
+					<div className="bg-gradient-to-r p-4 mt-4">
+						<p className="text-sm">
 							<strong>Option 1:</strong> Visit my GitHub to see more of my work
 							and maybe contribute to the project! 🚀
 						</p>
-						<p className="text-sm text-white/70 mt-2">
+						<p className="text-sm mt-2">
 							<strong>Option 2:</strong> Ask for &ldquo;just one more&rdquo;
 							question - I might be able to squeeze out a little more magic! ✨
 						</p>

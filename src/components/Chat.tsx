@@ -136,7 +136,7 @@ export function Chat() {
 			{/* Chat Container */}
 			<Card>
 				{/* Messages - much more compact */}
-				<div className="h-48 sm:h-56 md:h-64 lg:h-72 overflow-y-auto p-2 sm:p-3 space-y-2 relative kai-chat-scrollbar">
+				<div className="overflow-y-auto p-2 sm:p-3 relative kai-chat-scrollbar">
 					{messages.length === 0 && <WelcomeHero />}
 
 					{messages.map((message, index) => (
@@ -155,30 +155,29 @@ export function Chat() {
 					{isLoading && (
 						<div className="flex justify-start mb-4">
 							<div className="max-w-[80%] order-1">
-								<Card className="bg-white/5 backdrop-blur-sm">
+								<Card>
 									<div className="flex items-center gap-2 mb-2">
 										<Avatar
 											image="/kai-logo-4.webp"
 											shape="circle"
 											className="w-[25px] h-[25px] min-w-[25px] min-h-[25px] max-w-[25px] max-h-[25px] object-contain kai-bounce"
 										/>
-										<span className="text-xs text-white/70 font-medium">
+										<span className="text-xs font-medium">
 											Kyle AI
 										</span>
 									</div>
 									<Skeleton
 										height="1.5rem"
 										width="80%"
-										className="mb-2 rounded-lg"
+										className="mb-2"
 									/>
 									<Skeleton
 										height="1.2rem"
 										width="60%"
-										className="rounded-lg"
 									/>
 								</Card>
 							</div>
-							<div className="w-[50px] h-[50px] sm:w-[40px] sm:h-[40px] rounded-full flex items-center justify-center flex-shrink-0 mx-2 order-2">
+							<div className="w-[50px] h-[50px] rounded-full flex items-center justify-center flex-shrink-0 mx-2 order-2">
 								<div className="w-full h-full flex items-center justify-center">
 									<Avatar
 										image="/kai-logo-2.webp"
@@ -195,7 +194,6 @@ export function Chat() {
 							<Message
 								severity="error"
 								text={error}
-								className="max-w-md bg-red-500/10 border-red-500/20"
 							/>
 						</div>
 					)}

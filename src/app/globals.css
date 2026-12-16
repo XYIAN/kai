@@ -1,5 +1,10 @@
-@tailwind base;
-@tailwind components;
+/*
+ * Tailwind 4 runs here without its theme: `@tailwind utilities` generates only
+ * the utilities that need no theme value (items-end, rounded-full, w-[25px],
+ * duration-500, ...). Colour, spacing, radius, shadow and blur utilities are
+ * not generated, so they are not used in the markup. Most layout classes come
+ * from PrimeFlex below. See issue #31.
+ */
 @tailwind utilities;
 
 /* PrimeReact and PrimeFlex imports - proper order */

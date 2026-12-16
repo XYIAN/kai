@@ -24,6 +24,7 @@
 - GitHub Actions CI (Node from `.nvmrc`: `npm ci`, lint, typecheck, test, build) on every pull request and on pushes to `main`, and Dependabot for npm and GitHub Actions (weekly, minor and patch grouped).
 - `public/` went from 10.4 MB to about 42 KB. The background and the two logos in use are WebP, the favicon is a small ICO/PNG set with an Apple touch icon, and three unused images are removed. All written images carry no EXIF or XMP metadata.
 - Pages now load under `netlify dev`: a development-only rewrite maps `/index.html` to `/`, because the catch-all redirect in `netlify.toml` points at a file only the static export has. The production build is unchanged.
+- Removed about 55 Tailwind class names that generated no CSS (Tailwind runs without its theme here, so colour, spacing, radius, shadow and blur utilities never applied) and the inert `@tailwind base` / `@tailwind components` directives. The built CSS is byte-identical and the page renders the same.
 - README rewritten: live URL, architecture, environment variables, `netlify dev` setup, Node 26 and current stack versions. Added `.env.example` (placeholders only).
 
 ## [1.2.0] - 2024-12-19
