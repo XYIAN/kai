@@ -4,6 +4,7 @@ import { test } from 'vitest'
 import OpenAI from 'openai'
 
 import { createChatHandler, DEFAULT_MODEL, LIMITS } from '../netlify/functions/chat.mjs'
+import { KAI_SYSTEM_PROMPT } from '../netlify/lib/persona.mjs'
 import { createFakeOpenAI, createMemoryStore, silentLog } from './helpers.mjs'
 
 const SITE = 'https://xy-kai.netlify.app'
@@ -52,7 +53,8 @@ test('answers a valid same-site request with fixed model, prompt and token cap',
 	assert.equal(call.model, DEFAULT_MODEL)
 	assert.equal(call.max_completion_tokens, LIMITS.maxOutputTokens)
 	assert.equal(call.messages.length, 2)
-	assert.equal(call.messages[0].role, 'system')
+	// The persona module is the one prompt source.
+	assert.deepEqual(call.messages[0], { role: 'system', content: KAI_SYSTEM_PROMPT })
 	assert.deepEqual(call.messages[1], { role: 'user', content: 'Who is Kyle?' })
 })
 
