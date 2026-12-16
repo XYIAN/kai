@@ -133,3 +133,14 @@ body {
 	color: white;
 	background: rgba(255, 255, 255, 0.1);
 }
+
+/*
+ * Limit dialog header logo. Its wrapper's `w-8` is PrimeFlex's `w-8` (66.67%
+ * wide, !important), not a 2rem size, so without this rule the logo fills most
+ * of the dialog. Pin the wrapper to the 2rem the markup means.
+ */
+.kai-limit-dialog .p-dialog-title div:has(> .kai-limit-dialog-logo) {
+	flex: none;
+	width: 2rem !important;
+	height: 2rem !important;
+}

@@ -60,7 +60,7 @@ export function QuestionLimitDialog({
 							alt="KAI Logo"
 							width={32}
 							height={32}
-							className="w-full h-full object-contain"
+							className="kai-limit-dialog-logo w-full h-full object-contain"
 						/>
 					</div>
 					<span className="text-lg font-semibold text-white">
@@ -78,7 +78,7 @@ export function QuestionLimitDialog({
 					/>
 					<Button
 						label="Just one more?"
-						icon="pi pi-magic"
+						icon="pi pi-sparkles"
 						className="p-button-primary"
 						onClick={onGetOneMore}
 					/>

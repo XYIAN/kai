@@ -16,15 +16,20 @@
 
 - Node 26 pinned for local work (`.nvmrc`), `engines.node` is `>=24`, and `@types/node` is `^26`. Netlify already builds on Node 26.
 - Removed the unused Next API route `src/app/api/chat/route.ts`. It never ran under static export, it made `npm run build` need `OPENAI_API_KEY`, and it was a second, unguarded copy of the chat handler. The page now always calls `/.netlify/functions/chat`; use `netlify dev` for local chat. The system prompt has one source, `netlify/lib/persona.mjs`.
+- Removed `src/data/kyleProfile.ts`. No code imported it, so it was never sent to the model or shipped to the browser, but it was a second, older prompt (`getKylePrompt`) and a public copy of personal details with dates that no longer match the resume. `netlify/lib/persona.mjs` is the only source of what KAI says about Kyle.
 - Next `^16.5.1`, React and React DOM `^19.3.1`, `eslint-config-next` `^16.5.1` (was an exact 15.3.4 pin with critical advisories). `npm run lint` is now `eslint .` with the native flat config; `@eslint/eslintrc` is removed.
 - ESLint `^10.17` and TypeScript `~6.0`. Tailwind is pinned to its 4.1 minor (`~4.1.18`), which also drops the `tar` advisory. PrimeReact stays on 10.9 and PrimeIcons on 7: v11 and v8 are commercially licensed rewrites.
 - `openai` SDK `^7` (was 5). The chat call is unchanged (`chat.completions.create`). Fixed: an OpenAI timeout now returns 504 as intended; the SDK does not set `error.name`, so the old name check never matched and timeouts returned 502. `npm audit` reports 0 vulnerabilities.
 - Tests run on Vitest (`npm test`). The function and guard tests moved over with every assertion kept; new tests cover `useUsageLimit` (daily reset, the "one more" grant).
+- `useUsageLimit` reads localStorage through `useSyncExternalStore` (server snapshot = no usage), so every component and tab shares one count and the `react-hooks/set-state-in-effect` lint override is gone. It also survives blocked site data (the count falls back to memory instead of crashing the page), treats a stored count that is not a non-negative integer as 0, and starts a new day at midnight in a tab left open overnight (before, the first send next morning was swallowed, or the input stayed disabled until a reload).
 - Fixed: the "one more question" button now really gives one more question. Before, taking it marked the limit as reached straight away, so the input locked while the counter showed 1 left.
 - GitHub Actions CI (Node from `.nvmrc`: `npm ci`, lint, typecheck, test, build) on every pull request and on pushes to `main`, and Dependabot for npm and GitHub Actions (weekly, minor and patch grouped).
 - `public/` went from 10.4 MB to about 42 KB. The background and the two logos in use are WebP, the favicon is a small ICO/PNG set with an Apple touch icon, and three unused images are removed. All written images carry no EXIF or XMP metadata.
 - Pages now load under `netlify dev`: a development-only rewrite maps `/index.html` to `/`, because the catch-all redirect in `netlify.toml` points at a file only the static export has. The production build is unchanged.
 - README rewritten: live URL, architecture, environment variables, `netlify dev` setup, Node 26 and current stack versions. Added `.env.example` (placeholders only).
+- Unknown URLs now return a real 404 (`404.html`) instead of the app with status 200. The catch-all redirect in `netlify.toml` and the development-only rewrite in `next.config.ts` are removed.
+- Response headers: added `Content-Security-Policy` and `Permissions-Policy`; removed the deprecated `X-XSS-Protection`. Netlify already sends `Strict-Transport-Security`.
+- Removed `deploy.sh` (a production deploy from a local build that skipped CI) and the unused `AnimatedBackground` component. `AGENTS.md`, which `next dev` writes, is git-ignored.
 
 ## [1.2.0] - 2024-12-19
 

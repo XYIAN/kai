@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Local Netlify folder
 .netlify
+
+# Written by `next dev` (Next 16) for coding agents; local only
+/AGENTS.md

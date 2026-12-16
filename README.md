@@ -4,6 +4,8 @@
 
 **Live: [xy-kai.netlify.app](https://xy-kai.netlify.app)**
 
+![KAI's start screen: a welcome card, the "Ask Kyle anything..." input and the questions-left counter](docs/screenshot.webp)
+
 KAI is a chatbot for Kyle Dilbeck's portfolio. Visitors ask about Kyle's background, skills and work, and KAI answers in a persona backed by the OpenAI API. The site is a static Next.js page; one Netlify Function holds the OpenAI key and does the talking.
 
 ## Features
@@ -12,7 +14,7 @@ KAI is a chatbot for Kyle Dilbeck's portfolio. Visitors ask about Kyle's backgro
 - **PrimeReact UI** with a dark glass theme, responsive from phone to desktop
 - **Daily question counter** in the browser (10 a day, plus "one more")
 - **Server-side protection** for the OpenAI key: origin allow-list, daily rate limits, input and output caps
-- **Sound effects** for send, response and error
+- **Sound hooks** for send, response and error (the files in `public/sounds/` are placeholders, so nothing plays yet)
 - **Portfolio links** to Kyle's website, LinkedIn and GitHub
 
 ## Architecture
@@ -69,6 +71,8 @@ Plain `npm run dev` (port 3000) also serves the page, but there is no chat endpo
 
 A question asked locally is a real OpenAI request on your key.
 
+`netlify dev` applies the headers from `netlify.toml`, including the Content-Security-Policy, which does not allow `eval`. React in development mode uses `eval` for some debugging aids, so the browser console shows one error, "eval() is not supported in this environment". The page and chat work normally. The production build does not use `eval`, and the policy deliberately leaves out `'unsafe-eval'`.
+
 ### Environment variables
 
 Set these in `.env` for local work and in Netlify for the deployed site. Only `OPENAI_API_KEY` is required. `npm run build` needs none of them.
@@ -101,10 +105,12 @@ Netlify builds from this repository using `netlify.toml`:
 
 - build command `npm run build`, publish directory `out`, functions in `netlify/functions`
 - `NODE_VERSION = "26"`
-- `/api/*` is redirected to `/.netlify/functions/*`, and paths without a matching file fall back to `/index.html`
-- security headers on every response
+- `/api/*` is redirected to `/.netlify/functions/*`; any other path without a matching file gets `404.html` with status 404
+- security headers on every response, including a Content-Security-Policy (same-origin only) and a Permissions-Policy
 
-Pushes to `main` deploy to production. Pull requests into `main` get a deploy preview, and the chat function accepts that preview's origin.
+There is no deploy script: Netlify builds and deploys from the repository.
+
+Pushes to `main` deploy to production. Deploy previews are turned off for this site to save build minutes, so pull requests are checked by CI and locally with `netlify dev`. If previews are turned back on, the chat function already accepts their origin.
 
 To host a copy of your own: create a Netlify site from the repository, set `OPENAI_API_KEY` in its environment variables, and change `SITE_NAME` and `PRODUCTION_ORIGINS` in `netlify/functions/chat.mjs` to your site's name and URL (or list your URL in `ALLOWED_ORIGINS`).
 
@@ -120,7 +126,6 @@ kai/
 │   ├── lib/providers/        # PrimeReact and theme providers
 │   ├── utils/                # api.ts (calls the function), errorMessages.ts, sounds.ts
 │   ├── constants/            # social links
-│   ├── data/                 # kyleProfile.ts (not imported by any code)
 │   └── types/
 ├── netlify/
 │   ├── functions/chat.mjs    # the chat function
@@ -151,10 +156,11 @@ kai/
 | `HTTP 502: OpenAI API rejected the request` | The key is wrong, or the account cannot use the model in `OPENAI_MODEL`. |
 | `HTTP 503: chat is unavailable` | The rate-limit store could not be reached; the function refuses to call OpenAI without it. |
 | Build fails on Netlify | Check that the build runs on Node 24 or newer (`NODE_VERSION` in `netlify.toml`). |
+| Console error "eval() is not supported" under `netlify dev` | Expected: the Content-Security-Policy blocks React's development-only `eval`. Production is not affected. |
 
 ## License
 
-This project is private and proprietary.
+[MIT](LICENSE)
 
 ## Contributing
 
