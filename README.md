@@ -4,6 +4,8 @@
 
 **Live: [xy-kai.netlify.app](https://xy-kai.netlify.app)**
 
+![KAI's start screen: a welcome card, the "Ask Kyle anything..." input and the questions-left counter](docs/screenshot.webp)
+
 KAI is a chatbot for Kyle Dilbeck's portfolio. Visitors ask about Kyle's background, skills and work, and KAI answers in a persona backed by the OpenAI API. The site is a static Next.js page; one Netlify Function holds the OpenAI key and does the talking.
 
 ## Features
@@ -12,7 +14,7 @@ KAI is a chatbot for Kyle Dilbeck's portfolio. Visitors ask about Kyle's backgro
 - **PrimeReact UI** with a dark glass theme, responsive from phone to desktop
 - **Daily question counter** in the browser (10 a day, plus "one more")
 - **Server-side protection** for the OpenAI key: origin allow-list, daily rate limits, input and output caps
-- **Sound effects** for send, response and error
+- **Sound hooks** for send, response and error (the files in `public/sounds/` are placeholders, so nothing plays yet)
 - **Portfolio links** to Kyle's website, LinkedIn and GitHub
 
 ## Architecture
@@ -108,7 +110,7 @@ Netlify builds from this repository using `netlify.toml`:
 
 There is no deploy script: Netlify builds and deploys from the repository.
 
-Pushes to `main` deploy to production. Pull requests into `main` get a deploy preview, and the chat function accepts that preview's origin.
+Pushes to `main` deploy to production. Deploy previews are turned off for this site to save build minutes, so pull requests are checked by CI and locally with `netlify dev`. If previews are turned back on, the chat function already accepts their origin.
 
 To host a copy of your own: create a Netlify site from the repository, set `OPENAI_API_KEY` in its environment variables, and change `SITE_NAME` and `PRODUCTION_ORIGINS` in `netlify/functions/chat.mjs` to your site's name and URL (or list your URL in `ALLOWED_ORIGINS`).
 
@@ -158,7 +160,7 @@ kai/
 
 ## License
 
-This project is private and proprietary.
+[MIT](LICENSE)
 
 ## Contributing
 
