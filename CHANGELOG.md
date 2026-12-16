@@ -20,6 +20,7 @@
 - ESLint `^10.17` and TypeScript `~6.0`. Tailwind is pinned to its 4.1 minor (`~4.1.18`), which also drops the `tar` advisory. PrimeReact stays on 10.9 and PrimeIcons on 7: v11 and v8 are commercially licensed rewrites.
 - `openai` SDK `^7` (was 5). The chat call is unchanged (`chat.completions.create`). Fixed: an OpenAI timeout now returns 504 as intended; the SDK does not set `error.name`, so the old name check never matched and timeouts returned 502. `npm audit` reports 0 vulnerabilities.
 - Tests run on Vitest (`npm test`). The function and guard tests moved over with every assertion kept; new tests cover `useUsageLimit` (daily reset, the "one more" grant).
+- `useUsageLimit` reads localStorage through `useSyncExternalStore` (server snapshot = no usage), so every component and tab shares one count and the `react-hooks/set-state-in-effect` lint override is gone.
 - Fixed: the "one more question" button now really gives one more question. Before, taking it marked the limit as reached straight away, so the input locked while the counter showed 1 left.
 - GitHub Actions CI (Node from `.nvmrc`: `npm ci`, lint, typecheck, test, build) on every pull request and on pushes to `main`, and Dependabot for npm and GitHub Actions (weekly, minor and patch grouped).
 - `public/` went from 10.4 MB to about 42 KB. The background and the two logos in use are WebP, the favicon is a small ICO/PNG set with an Apple touch icon, and three unused images are removed. All written images carry no EXIF or XMP metadata.
