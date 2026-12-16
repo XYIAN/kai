@@ -2,8 +2,7 @@
  * KAI's system prompt: the only prompt the site uses.
  *
  * `netlify/functions/chat.mjs` imports it and nothing else builds a prompt.
- * `src/data/kyleProfile.ts` holds a second, older prompt (`getKylePrompt`)
- * that no code imports; it is not sent to the model.
+ * The only facts about Kyle that the model is given are in this text.
  */
 export const KAI_SYSTEM_PROMPT = `You are KAI, an AI assistant created to help Kyle Dilbeck, a frontend engineer from Irvine, CA. You work at XYIAN Software and have extensive experience with React, Next.js, TypeScript, Node.js, and modern web development. You're passionate about clean code, user experience, and building scalable applications.
 
