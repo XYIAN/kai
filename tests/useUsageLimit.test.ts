@@ -169,3 +169,49 @@ test('a change from another tab (storage event) is picked up', () => {
 	expect(result.current.usageLimit.count).toBe(4)
 	expect(result.current.remainingQuestions).toBe(6)
 })
+
+test.each(['NaN', 'abc', '-3', '7.5', '1e3', ''])(
+	'a stored count that is not a non-negative integer (%j) counts as 0',
+	(raw) => {
+		localStorage.setItem(KEYS.count, raw)
+		localStorage.setItem(KEYS.lastUsed, TODAY.toISOString())
+		const { result } = renderHook(() => useUsageLimit())
+
+		expect(result.current.usageLimit.count).toBe(0)
+		expect(result.current.remainingQuestions).toBe(10)
+		expect(result.current.isLimitReached).toBe(false)
+
+		act(() => result.current.incrementUsage())
+		expect(localStorage.getItem(KEYS.count)).toBe('1')
+	}
+)
+
+test('a tab left open past midnight starts the new day without a reload', () => {
+	vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+	const lateEvening = new Date(2026, 11, 15, 23, 0) // local time
+	vi.setSystemTime(lateEvening)
+	store(11, lateEvening, lateEvening)
+	const { result } = renderHook(() => useUsageLimit())
+	expect(result.current.isLimitReached).toBe(true)
+
+	act(() => vi.advanceTimersByTime(9 * 60 * 60 * 1000)) // 08:00 next day
+
+	expect(result.current.isLimitReached).toBe(false)
+	expect(result.current.remainingQuestions).toBe(10)
+	expect(result.current.readLimitNow().remainingQuestions).toBe(10)
+})
+
+test('readLimitNow reflects a new day even before anything re-renders', () => {
+	const lateEvening = new Date(2026, 11, 15, 23, 0)
+	vi.setSystemTime(lateEvening)
+	store(10, lateEvening)
+	const { result } = renderHook(() => useUsageLimit())
+	expect(result.current.readLimitNow().remainingQuestions).toBe(0)
+
+	vi.setSystemTime(new Date(2026, 11, 16, 8, 0)) // no timer has fired
+	expect(result.current.readLimitNow()).toEqual({
+		remainingQuestions: 10,
+		isLimitReached: false,
+		oneMoreUsed: false,
+	})
+})
