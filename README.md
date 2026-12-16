@@ -120,7 +120,6 @@ kai/
 │   ├── lib/providers/        # PrimeReact and theme providers
 │   ├── utils/                # api.ts (calls the function), errorMessages.ts, sounds.ts
 │   ├── constants/            # social links
-│   ├── data/                 # kyleProfile.ts (not imported by any code)
 │   └── types/
 ├── netlify/
 │   ├── functions/chat.mjs    # the chat function
