@@ -1,6 +1,13 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+ * Tailwind 4: theme and utilities, each in its own cascade layer.
+ * Preflight (Tailwind's base reset) is left out on purpose: PrimeReact styles
+ * its own components, and the reset would also restyle headings, images and
+ * buttons. PrimeFlex below is unlayered and `!important`, so where a class name
+ * exists in both (w-12, p-4, text-xl, ...) PrimeFlex still wins.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
 
 /* PrimeReact and PrimeFlex imports - proper order */
 @import 'primereact/resources/themes/lara-dark-teal/theme.css';
