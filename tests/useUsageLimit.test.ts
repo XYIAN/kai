@@ -147,3 +147,25 @@ test('resetUsage clears the count and the "one more" grant', () => {
 	expect(localStorage.getItem(KEYS.count)).toBe('0')
 	expect(localStorage.getItem(KEYS.oneMore)).toBeNull()
 })
+
+test('two components using the hook share one count', () => {
+	const a = renderHook(() => useUsageLimit())
+	const b = renderHook(() => useUsageLimit())
+
+	act(() => a.result.current.incrementUsage())
+
+	expect(b.result.current.usageLimit.count).toBe(1)
+	expect(b.result.current.remainingQuestions).toBe(9)
+})
+
+test('a change from another tab (storage event) is picked up', () => {
+	const { result } = renderHook(() => useUsageLimit())
+
+	act(() => {
+		store(4, TODAY)
+		window.dispatchEvent(new Event('storage'))
+	})
+
+	expect(result.current.usageLimit.count).toBe(4)
+	expect(result.current.remainingQuestions).toBe(6)
+})

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { UsageLimit } from '@/types/chat'
 
 const MAX_DAILY_QUESTIONS = 10
@@ -10,76 +10,110 @@ const STORAGE_KEYS = {
 	oneMoreUsed: 'kai_one_more_used',
 }
 
-/** Write a fresh day to localStorage and return its timestamp. */
-function storeFreshDay(): string {
-	const now = new Date().toISOString()
-	localStorage.setItem(STORAGE_KEYS.usageCount, '0')
-	localStorage.setItem(STORAGE_KEYS.lastUsed, now)
-	localStorage.removeItem(STORAGE_KEYS.oneMoreUsed)
-	return now
+interface UsageSnapshot {
+	usageLimit: UsageLimit
+	oneMoreUsed: boolean
 }
 
-export function useUsageLimit() {
-	const [usageLimit, setUsageLimit] = useState<UsageLimit>({
-		count: 0,
-		lastUsed: '',
-	})
-	const [oneMoreUsed, setOneMoreUsed] = useState(false)
+/** No usage yet. Also what the server (static export) renders. */
+const EMPTY: UsageSnapshot = {
+	usageLimit: { count: 0, lastUsed: '' },
+	oneMoreUsed: false,
+}
 
-	useEffect(() => {
-		// Load usage data from localStorage
-		const storedCount = localStorage.getItem(STORAGE_KEYS.usageCount)
-		const storedLastUsed = localStorage.getItem(STORAGE_KEYS.lastUsed)
-		const storedOneMoreUsed = localStorage.getItem(STORAGE_KEYS.oneMoreUsed)
+function isToday(iso: string | null): boolean {
+	return !!iso && new Date(iso).toDateString() === new Date().toDateString()
+}
 
-		if (storedCount && storedLastUsed) {
-			const lastUsedDate = new Date(storedLastUsed)
-			const today = new Date()
+// --- localStorage as an external store -------------------------------------
 
-			// Check if it's a new day
-			if (lastUsedDate.toDateString() === today.toDateString()) {
-				setUsageLimit({
-					count: parseInt(storedCount, 10),
-					lastUsed: storedLastUsed,
-				})
+const listeners = new Set<() => void>()
 
-				// Check if "one more" was used today
-				if (storedOneMoreUsed) {
-					const oneMoreDate = new Date(storedOneMoreUsed)
-					if (oneMoreDate.toDateString() === today.toDateString()) {
-						setOneMoreUsed(true)
-					}
+function emitChange() {
+	for (const listener of listeners) listener()
+}
+
+function subscribe(listener: () => void) {
+	listeners.add(listener)
+	// Another tab changed the count.
+	window.addEventListener('storage', listener)
+	return () => {
+		listeners.delete(listener)
+		window.removeEventListener('storage', listener)
+	}
+}
+
+// getSnapshot must return the same object until the data changes, so the
+// snapshot is cached on the raw stored values plus today's date.
+let cachedKey: string | null = null
+let cachedSnapshot: UsageSnapshot = EMPTY
+
+function getSnapshot(): UsageSnapshot {
+	const count = localStorage.getItem(STORAGE_KEYS.usageCount)
+	const lastUsed = localStorage.getItem(STORAGE_KEYS.lastUsed)
+	const oneMore = localStorage.getItem(STORAGE_KEYS.oneMoreUsed)
+	const key = [count, lastUsed, oneMore, new Date().toDateString()].join('|')
+	if (key === cachedKey) return cachedSnapshot
+
+	cachedKey = key
+	// A count from an earlier day does not apply today.
+	cachedSnapshot =
+		count && lastUsed && isToday(lastUsed)
+			? {
+					usageLimit: { count: parseInt(count, 10), lastUsed },
+					oneMoreUsed: isToday(oneMore),
 				}
-			} else {
-				// Reset for new day
-				setUsageLimit({ count: 0, lastUsed: storeFreshDay() })
-				setOneMoreUsed(false)
-			}
+			: EMPTY
+	return cachedSnapshot
+}
+
+function getServerSnapshot(): UsageSnapshot {
+	return EMPTY
+}
+
+/** Write a fresh day to localStorage. */
+function storeFreshDay() {
+	localStorage.setItem(STORAGE_KEYS.usageCount, '0')
+	localStorage.setItem(STORAGE_KEYS.lastUsed, new Date().toISOString())
+	localStorage.removeItem(STORAGE_KEYS.oneMoreUsed)
+}
+
+// --- hook ------------------------------------------------------------------
+
+export function useUsageLimit() {
+	const { usageLimit, oneMoreUsed } = useSyncExternalStore(
+		subscribe,
+		getSnapshot,
+		getServerSnapshot
+	)
+
+	// Persist the daily reset when the stored count is from an earlier day.
+	// This writes to the store only; the snapshot already reads as a new day.
+	useEffect(() => {
+		const count = localStorage.getItem(STORAGE_KEYS.usageCount)
+		const lastUsed = localStorage.getItem(STORAGE_KEYS.lastUsed)
+		if (count && lastUsed && !isToday(lastUsed)) {
+			storeFreshDay()
+			emitChange()
 		}
 	}, [])
 
 	const incrementUsage = () => {
-		const newCount = usageLimit.count + 1
-		const now = new Date().toISOString()
-
-		setUsageLimit({
-			count: newCount,
-			lastUsed: now,
-		})
-
-		localStorage.setItem(STORAGE_KEYS.usageCount, newCount.toString())
-		localStorage.setItem(STORAGE_KEYS.lastUsed, now)
+		const { usageLimit: current } = getSnapshot()
+		localStorage.setItem(STORAGE_KEYS.usageCount, String(current.count + 1))
+		localStorage.setItem(STORAGE_KEYS.lastUsed, new Date().toISOString())
+		emitChange()
 	}
 
 	const resetUsage = () => {
-		setUsageLimit({ count: 0, lastUsed: storeFreshDay() })
-		setOneMoreUsed(false)
+		storeFreshDay()
+		emitChange()
 	}
 
 	const giveOneMore = () => {
-		if (!oneMoreUsed) {
-			setOneMoreUsed(true)
+		if (!getSnapshot().oneMoreUsed) {
 			localStorage.setItem(STORAGE_KEYS.oneMoreUsed, new Date().toISOString())
+			emitChange()
 		}
 	}
 
