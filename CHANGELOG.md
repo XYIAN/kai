@@ -18,13 +18,13 @@
 - Removed the unused Next API route `src/app/api/chat/route.ts`. It never ran under static export, it made `npm run build` need `OPENAI_API_KEY`, and it was a second, unguarded copy of the chat handler. The page now always calls `/.netlify/functions/chat`; use `netlify dev` for local chat. The system prompt has one source, `netlify/lib/persona.mjs`.
 - Next `^16.5.1`, React and React DOM `^19.3.1`, `eslint-config-next` `^16.5.1` (was an exact 15.3.4 pin with critical advisories). `npm run lint` is now `eslint .` with the native flat config; `@eslint/eslintrc` is removed.
 - ESLint `^10.17` and TypeScript `~6.0`. Tailwind is pinned to its 4.1 minor (`~4.1.18`), which also drops the `tar` advisory. PrimeReact stays on 10.9 and PrimeIcons on 7: v11 and v8 are commercially licensed rewrites.
+- PrimeFlex pinned to exactly `3.3.1` (was `^4.0.0`). PrimeFlex 4's colour classes use `--p-*` CSS variables that no PrimeReact 10 theme defines, so `bg-blue-500` (the visitor's chat bubble) and `text-teal-400` (the clock icon) rendered no colour. Dependabot ignores PrimeFlex 4 and up.
 - `openai` SDK `^7` (was 5). The chat call is unchanged (`chat.completions.create`). Fixed: an OpenAI timeout now returns 504 as intended; the SDK does not set `error.name`, so the old name check never matched and timeouts returned 502. `npm audit` reports 0 vulnerabilities.
 - Tests run on Vitest (`npm test`). The function and guard tests moved over with every assertion kept; new tests cover `useUsageLimit` (daily reset, the "one more" grant).
 - Fixed: the "one more question" button now really gives one more question. Before, taking it marked the limit as reached straight away, so the input locked while the counter showed 1 left.
 - GitHub Actions CI (Node from `.nvmrc`: `npm ci`, lint, typecheck, test, build) on every pull request and on pushes to `main`, and Dependabot for npm and GitHub Actions (weekly, minor and patch grouped).
 - `public/` went from 10.4 MB to about 42 KB. The background and the two logos in use are WebP, the favicon is a small ICO/PNG set with an Apple touch icon, and three unused images are removed. All written images carry no EXIF or XMP metadata.
 - Pages now load under `netlify dev`: a development-only rewrite maps `/index.html` to `/`, because the catch-all redirect in `netlify.toml` points at a file only the static export has. The production build is unchanged.
-- PrimeFlex pinned to exactly `3.3.1` (was `^4.0.0`). PrimeFlex 4's colour classes use `--p-*` CSS variables that no PrimeReact 10 theme defines, so `bg-blue-500` (the visitor's chat bubble) and `text-teal-400` (the clock icon) rendered no colour. Dependabot ignores PrimeFlex 4 and up.
 - README rewritten: live URL, architecture, environment variables, `netlify dev` setup, Node 26 and current stack versions. Added `.env.example` (placeholders only).
 
 ## [1.2.0] - 2024-12-19
