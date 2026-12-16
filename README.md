@@ -41,7 +41,7 @@ Browser ── static page (Next.js export on the Netlify CDN)
 | --------- | --------------------------------------------------------- |
 | Framework | Next.js 16.5 (App Router, static export), React 19.3      |
 | Language  | TypeScript 6.0                                            |
-| UI        | PrimeReact 10.9, PrimeIcons 7, PrimeFlex 4, React Icons 5 |
+| UI        | PrimeReact 10.9, PrimeIcons 7, PrimeFlex 3.3, React Icons 5 |
 | Styling   | Tailwind CSS 4.1                                          |
 | Backend   | Netlify Functions v2, `@netlify/blobs` 11                 |
 | AI        | `openai` SDK 7 (Chat Completions)                         |
